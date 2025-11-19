@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Адмін-панель</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-box">
+    <h1>Панель адміністратора</h1>
+    <p>Вітаємо, {{ user.username }}!</p>
+
+    <p>Тут у майбутньому будуть інструменти для керування користувачами, контентом тощо.</p>
+
+    <a href="{{ url_for('logout') }}" class="hero-button" style="margin-top:25px;">Вийти</a>
+</div>
+
+</body>
+</html>

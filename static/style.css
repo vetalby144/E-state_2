@@ -1,0 +1,347 @@
+/* =========================
+   ГЛОБАЛЬНІ СТИЛІ
+========================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Poppins", Arial, sans-serif;
+  color: #333;
+  background-color: #fff;
+  line-height: 1.6;
+}
+
+.container {
+  width: 90%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* =========================
+   HEADER
+========================= */
+.header {
+  background-color: #002b5b;
+  color: #fff;
+  padding: 15px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.logo span {
+  color: #ffcc00;
+}
+
+.nav {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.nav a {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+.nav a:hover {
+  color: #ffcc00;
+}
+
+/* AUTH BUTTONS */
+.auth-buttons {
+  display: flex;
+  gap: 12px;
+  margin-left: 20px;
+}
+
+.btn-login,
+.btn-register {
+  padding: 8px 18px;
+  border-radius: 25px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+  transition: 0.3s ease;
+}
+
+.btn-login {
+  background: #ffffff;
+  color: #002b5b;
+  border: 2px solid #ffffff;
+}
+
+.btn-login:hover {
+  background: #e6e6e6;
+}
+
+.btn-register {
+  background: #ffcc00;
+  color: #002b5b;
+  border: 2px solid #ffcc00;
+}
+
+.btn-register:hover {
+  background: #ffd633;
+}
+
+/* =========================
+   HERO SECTION
+========================= */
+.hero {
+  background: url('https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=1200&q=80')
+    no-repeat center center/cover;
+  height: 90vh;
+  position: relative;
+}
+
+.hero-overlay {
+  background: rgba(0, 0, 0, 0.6);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+.hero-text h2 {
+  font-size: 36px;
+  margin-bottom: 20px;
+}
+
+.hero-text p {
+  font-size: 18px;
+  margin-bottom: 25px;
+}
+
+.btn {
+  background-color: #ffcc00;
+  color: #002b5b;
+  padding: 12px 25px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background-color: #ffd633;
+}
+
+/* =========================
+   GENERAL SECTIONS
+========================= */
+.section {
+  padding: 70px 0;
+}
+
+.bg-light {
+  background-color: #f5f5f5;
+}
+
+.bg-dark {
+  background-color: #002b5b;
+  color: white;
+}
+
+.section h2 {
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 28px;
+}
+
+/* =========================
+   CARDS
+========================= */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 25px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  width: 300px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: transform 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.card h3 {
+  color: #002b5b;
+  margin-bottom: 10px;
+}
+
+/* =========================
+   ADVANTAGES
+========================= */
+.advantages-list {
+  list-style: none;
+  font-size: 18px;
+  line-height: 1.8;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+/* =========================
+   CONTACT
+========================= */
+.contact {
+  text-align: center;
+}
+
+.contact p {
+  margin-bottom: 10px;
+}
+
+/* =========================
+   FOOTER
+========================= */
+.footer {
+  background-color: #001f3f;
+  color: white;
+  text-align: center;
+  padding: 15px 0;
+  font-size: 14px;
+}
+
+/* =========================
+   LOGIN / REGISTER FORMS
+========================= */
+.form-container {
+  width: 100%;
+  max-width: 450px;
+  margin: 80px auto;
+  background: #ffffff;
+  padding: 35px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.form-container h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #002b5b;
+}
+
+.form-container input[type="text"],
+.form-container input[type="password"],
+.form-container input[type="email"] {
+  width: 100%;
+  padding: 12px 15px;
+  margin: 10px 0 20px 0;
+  border: 2px solid #d8dce3;
+  border-radius: 8px;
+  outline: none;
+  font-size: 16px;
+  transition: 0.2s;
+}
+
+.form-container input:focus {
+  border-color: #002b5b;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 12px;
+  background: #ffcc00;
+  color: #002b5b;
+  border: none;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  transition: 0.25s;
+  cursor: pointer;
+}
+
+.submit-btn:hover {
+  background: #ffd633;
+}
+
+/* =========================
+   ADMIN / USER PAGES
+========================= */
+.dashboard-box {
+  margin: 60px auto;
+  text-align: center;
+  padding: 40px;
+  background: #fff;
+  max-width: 550px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.dashboard-box h1 {
+  color: #002b5b;
+  margin-bottom: 15px;
+}
+
+.dashboard-box p {
+  color: #555;
+  font-size: 18px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+@media (max-width: 768px) {
+  .cards {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-text h2 {
+    font-size: 28px;
+  }
+
+  .auth-buttons {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .btn-login,
+  .btn-register {
+    padding: 10px 20px;
+    font-size: 16px;
+  }
+}
+
+.role-select {
+  width: 100%;
+  padding: 12px 15px;
+  border: 2px solid #d8dce3;
+  border-radius: 8px;
+  margin-top: 10px;
+  margin-bottom: 20px;
+  font-size: 16px;
+  outline: none;
+}
+
+.role-select:focus {
+  border-color: #002b5b;
+}

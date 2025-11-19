@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Головна сторінка користувача</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-box">
+    <h1>Особистий кабінет</h1>
+    <p>Вітаємо, {{ user.username }}!</p>
+
+    <p>Це ваша головна сторінка. У майбутньому тут буде персональний функціонал.</p>
+
+    <a href="{{ url_for('logout') }}" class="hero-button" style="margin-top:25px;">Вийти</a>
+</div>
+
+</body>
+</html>
