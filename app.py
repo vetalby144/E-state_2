@@ -2,52 +2,118 @@ from flask import Flask, render_template, redirect, url_for, request, flash, ses
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from config import Config
+from sqlalchemy import or_
 
-# ----------------------
-#   APP + CONFIG
-# ----------------------
 app = Flask(__name__)
 app.config.from_object(Config)
 
 db = SQLAlchemy(app)
 
 
-# ----------------------
-#   MODEL: User
-# ----------------------
+# =====================================================
+#   MODELS
+# =====================================================
+
 class User(db.Model):
+    __tablename__ = "user"
+
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(50), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     password = db.Column(db.String(200), nullable=False)
-    role = db.Column(db.String(20), default="user")  # "user" або "admin"
+    role = db.Column(db.String(20), default="user")
+
+    inquiries = db.relationship("Inquiry", backref="user", lazy=True)
 
 
-# ----------------------
-#   ROUTES
-# ----------------------
+class Property(db.Model):
+    __tablename__ = "property"
+
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(150), nullable=False)
+    city = db.Column(db.String(100), nullable=False)
+    property_type = db.Column(db.String(50), nullable=False)
+    price = db.Column(db.Integer, nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    image_url = db.Column(db.String(255), nullable=False)
+
+    inquiries = db.relationship("Inquiry", backref="property", lazy=True)
+
+
+class Inquiry(db.Model):
+    __tablename__ = "inquiry"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    property_id = db.Column(db.Integer, db.ForeignKey("property.id"), nullable=False)
+
+    message = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=db.func.now())
+
+
+# =====================================================
+#   ROUTES — MAIN PAGE
+# =====================================================
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+
+    search = request.args.get("search")
+    city = request.args.get("city")
+    prop_type = request.args.get("type")
+    min_price = request.args.get("min_price")
+    max_price = request.args.get("max_price")
+    page = request.args.get("page", 1, type=int)
+
+    query = Property.query
+
+    # Пошук
+    if search and search.strip():
+        pattern = f"%{search}%"
+        query = query.filter(
+            or_(
+                Property.title.ilike(pattern),
+                Property.city.ilike(pattern),
+                Property.description.ilike(pattern)
+            )
+        )
+
+    # Фільтри
+    if city:
+        query = query.filter(Property.city == city)
+
+    if prop_type:
+        query = query.filter(Property.property_type == prop_type)
+
+    if min_price and min_price.isdigit():
+        query = query.filter(Property.price >= int(min_price))
+
+    if max_price and max_price.isdigit():
+        query = query.filter(Property.price <= int(max_price))
+
+    # Пагінація
+    pagination = query.paginate(page=page, per_page=6, error_out=False)
+    properties = pagination.items
+
+    return render_template("index.html", properties=properties, pagination=pagination)
 
 
-# === REGISTER ===
+# =====================================================
+#   REGISTER
+# =====================================================
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
 
-        username = request.form.get("username")
-        email = request.form.get("email")
-        password = request.form.get("password")
-        role = request.form.get("role")  # <-- роль тепер обирається вручну
-
-        if not username or not email or not password or not role:
-            flash("Заповніть усі поля!", "danger")
-            return redirect(url_for("register"))
+        username = request.form["username"]
+        email = request.form["email"]
+        password = request.form["password"]
+        role = request.form["role"]
 
         if User.query.filter_by(email=email).first():
-            flash("Користувач з таким email вже існує!", "warning")
+            flash("Email вже зайнятий!", "danger")
             return redirect(url_for("register"))
 
         hashed_password = generate_password_hash(password)
@@ -68,48 +134,54 @@ def register():
     return render_template("register.html")
 
 
-# === LOGIN ===
+# =====================================================
+#   LOGIN
+# =====================================================
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
 
-        username = request.form.get("username")
-        password = request.form.get("password")
+        username = request.form["username"]
+        password = request.form["password"]
 
-        # Перевірка користувача
         user = User.query.filter_by(username=username).first()
 
         if not user:
-            flash("Користувача з таким логіном не знайдено!", "danger")
+            flash("Користувача не знайдено!", "danger")
             return redirect(url_for("login"))
 
-        # Перевірка пароля
         if not check_password_hash(user.password, password):
             flash("Невірний пароль!", "danger")
             return redirect(url_for("login"))
 
-        # Успішний вхід
         session["user_id"] = user.id
         session["role"] = user.role
 
-        flash("Вхід виконано!", "success")
+        flash("Вітаємо!", "success")
 
         if user.role == "admin":
             return redirect(url_for("admin_home"))
-        else:
-            return redirect(url_for("user_home"))
+
+        return redirect(url_for("index"))
 
     return render_template("login.html")
 
 
-# === LOGOUT ===
+# =====================================================
+#   LOGOUT
+# =====================================================
+
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("index"))
 
 
-# === USER HOME ===
+# =====================================================
+#   USER HOME (заявки)
+# =====================================================
+
 @app.route("/user_home")
 def user_home():
     if "user_id" not in session:
@@ -119,36 +191,168 @@ def user_home():
         return redirect(url_for("admin_home"))
 
     user = User.query.get(session["user_id"])
-    return render_template("user_home.html", user=user)
+    inquiries = Inquiry.query.filter_by(user_id=user.id).order_by(Inquiry.created_at.desc()).all()
+
+    return render_template("user_home.html", user=user, inquiries=inquiries)
 
 
-# === ADMIN HOME ===
+# =====================================================
+#   ADMIN HOME (таблиця заявок)
+# =====================================================
+
 @app.route("/admin_home")
 def admin_home():
-    if "user_id" not in session:
-        return redirect(url_for("login"))
-
-    if session.get("role") != "admin":
+    if "user_id" not in session or session.get("role") != "admin":
         flash("Доступ заборонено!", "danger")
         return redirect(url_for("index"))
 
     user = User.query.get(session["user_id"])
-    return render_template("admin_home.html", user=user)
+    inquiries = Inquiry.query.order_by(Inquiry.created_at.desc()).all()
+
+    return render_template("admin_home.html", user=user, inquiries=inquiries)
 
 
-# ----------------------
-#   CLI: create admin
-# ----------------------
+# =====================================================
+#   PROPERTY DETAILS
+# =====================================================
+
+@app.route("/property/<int:property_id>")
+def property_details(property_id):
+    prop = Property.query.get_or_404(property_id)
+    return render_template("property_details.html", property=prop)
+
+
+# =====================================================
+#   USER: CREATE INQUIRY
+# =====================================================
+
+@app.route("/property/<int:property_id>/request", methods=["POST"])
+def create_inquiry(property_id):
+    if "user_id" not in session:
+        flash("Спочатку увійдіть!", "warning")
+        return redirect(url_for("login"))
+
+    message = request.form.get("message")
+
+    if not message or len(message) < 3:
+        flash("Повідомлення занадто коротке!", "danger")
+        return redirect(url_for("property_details", property_id=property_id))
+
+    inquiry = Inquiry(
+        user_id=session["user_id"],
+        property_id=property_id,
+        message=message
+    )
+
+    db.session.add(inquiry)
+    db.session.commit()
+
+    flash("Заявку надіслано!", "success")
+    return redirect(url_for("property_details", property_id=property_id))
+
+
+# =====================================================
+#   ADMIN: DELETE INQUIRY
+# =====================================================
+
+@app.route("/admin/inquiries/delete/<int:inquiry_id>", methods=["POST"])
+def delete_inquiry(inquiry_id):
+    if "user_id" not in session or session.get("role") != "admin":
+        flash("Доступ заборонено!", "danger")
+        return redirect(url_for("index"))
+
+    inquiry = Inquiry.query.get_or_404(inquiry_id)
+    db.session.delete(inquiry)
+    db.session.commit()
+
+    flash("Заявку видалено!", "success")
+    return redirect(url_for("admin_home"))
+
+
+# =====================================================
+#   CRUD: PROPERTIES
+# =====================================================
+
+@app.route("/admin/properties")
+def admin_properties():
+    if "user_id" not in session or session.get("role") != "admin":
+        return redirect(url_for("index"))
+
+    properties = Property.query.all()
+    return render_template("admin_properties.html", properties=properties)
+
+
+@app.route("/admin/properties/add", methods=["GET", "POST"])
+def admin_add_property():
+    if "user_id" not in session or session.get("role") != "admin":
+        return redirect(url_for("index"))
+
+    if request.method == "POST":
+        prop = Property(
+            title=request.form["title"],
+            city=request.form["city"],
+            property_type=request.form["property_type"],
+            price=request.form["price"],
+            description=request.form["description"],
+            image_url=request.form["image_url"]
+        )
+        db.session.add(prop)
+        db.session.commit()
+
+        flash("Оголошення створено!", "success")
+        return redirect(url_for("admin_properties"))
+
+    return render_template("admin_add_property.html")
+
+
+@app.route("/admin/properties/edit/<int:property_id>", methods=["GET", "POST"])
+def admin_edit_property(property_id):
+    if "user_id" not in session or session.get("role") != "admin":
+        return redirect(url_for("index"))
+
+    prop = Property.query.get_or_404(property_id)
+
+    if request.method == "POST":
+        prop.title = request.form["title"]
+        prop.city = request.form["city"]
+        prop.property_type = request.form["property_type"]
+        prop.price = request.form["price"]
+        prop.description = request.form["description"]
+        prop.image_url = request.form["image_url"]
+
+        db.session.commit()
+
+        flash("Оголошення оновлено!", "success")
+        return redirect(url_for("admin_properties"))
+
+    return render_template("admin_edit_property.html", prop=prop)
+
+
+@app.route("/admin/properties/delete/<int:property_id>", methods=["POST"])
+def admin_delete_property(property_id):
+    if "user_id" not in session or session.get("role") != "admin":
+        return redirect(url_for("index"))
+
+    prop = Property.query.get_or_404(property_id)
+    db.session.delete(prop)
+    db.session.commit()
+
+    flash("Оголошення видалено!", "success")
+    return redirect(url_for("admin_properties"))
+
+
+# =====================================================
+#   CLI: CREATE ADMIN
+# =====================================================
+
 @app.cli.command("create-admin")
 def create_admin():
-    """Створення адміністратора з консолі"""
-
-    username = input("Логін адміністратора: ").strip()
-    email = input("Email адміністратора: ").strip()
+    username = input("Адмін логін: ").strip()
+    email = input("Адмін email: ").strip()
     password = input("Пароль: ").strip()
 
     if User.query.filter_by(email=email).first():
-        print("❌ Користувач з таким email вже існує!")
+        print("Email вже існує!")
         return
 
     admin = User(
@@ -161,13 +365,15 @@ def create_admin():
     db.session.add(admin)
     db.session.commit()
 
-    print("✅ Адміністратора створено!")
+    print("Адміністратора створено!")
 
 
-# ----------------------
+# =====================================================
 #   RUN APP
-# ----------------------
+# =====================================================
+
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
+
     app.run(debug=True)
